@@ -205,6 +205,47 @@ for (const [label, n, want] of [
   compare('every anchor in GroupBox/TabControl', () => JSON.parse(json));
 }
 
+// ---------------------------------------------------------------- window icon
+// The embedded logo is img/gliderui-icon-64.png; every form sets its icon right after Parse();
+// None leaves the icon out; a file path is passed on; the logo is only carried when a form uses it.
+{
+  const png = fs.readFileSync(path.join(root, 'img', 'gliderui-icon-64.png')).toString('base64');
+  check(GC.GLIDERUI_ICON === png, 'GC.GLIDERUI_ICON is not the base64 of img/gliderui-icon-64.png');
+  const base = GC.EXAMPLES.find((e) => GC.formsOf(e.build()).length === 2).build(); // a startup form and one dialog
+  const variant = (label, icons) => {
+    const p = JSON.parse(JSON.stringify(base));
+    const forms = GC.formsOf(p);
+    forms.forEach((d, i) => (icons[i] === undefined ? delete d.form.props.Icon : (d.form.props.Icon = icons[i])));
+    const script = GC.genScript(p, { embed: false });
+    write(`icons/${label}.ps1`, script);
+    const lines = script.split('\n');
+    const callAfterParse = (d) => {
+      const at = lines.findIndex((l) => l.includes(`$${d.form.name} = [AvaloniaRuntimeXamlLoader]::Parse(`));
+      return at >= 0 ? lines[at + 1].trim() : '';
+    };
+    return { script, forms, callAfterParse };
+  };
+  {
+    const v = variant('defaults', [undefined, '']);
+    v.forms.forEach((d) => check(v.callAfterParse(d) === `Set-WindowIcon $${d.form.name}`, `icons/defaults: ${d.form.name} does not get the GliderUI logo`));
+    check((v.script.match(/^\$__gliderUILogo = @'$/gm) || []).length === 1, 'icons/defaults: the logo is not embedded exactly once');
+    check(v.script.indexOf('function Set-WindowIcon') < v.script.indexOf('#region Dialog - '), 'icons/defaults: Set-WindowIcon comes after the dialog functions');
+    const b64 = (v.script.match(/^\$__gliderUILogo = @'\n([\s\S]*?)\n'@$/m) || [])[1] || '';
+    check(b64.replace(/\n/g, '') === png, 'icons/defaults: the embedded logo does not decode to img/gliderui-icon-64.png');
+  }
+  {
+    const v = variant('none-and-file', ['None', "C:\\Icons\\it's.ico"]);
+    check(!/^Set-WindowIcon/m.test(v.callAfterParse(v.forms[0])), 'icons/none-and-file: Icon None still sets an icon');
+    check(v.callAfterParse(v.forms[1]) === "Set-WindowIcon $" + v.forms[1].form.name + " 'C:\\Icons\\it''s.ico'", `icons/none-and-file: wrong call for a file: ${v.callAfterParse(v.forms[1])}`);
+    check(!v.script.includes('$__gliderUILogo'), 'icons/none-and-file: the logo is embedded although no form uses it');
+  }
+  {
+    const v = variant('none', ['none', 'NONE']);
+    check(!v.script.includes('Set-WindowIcon') && !v.script.includes('Window icon'), 'icons/none: the icon helper is generated although every form has Icon None');
+  }
+  check(GC.windowIcon({ props: {} }).kind === 'logo' && GC.windowIcon({ props: { Icon: 'gliderui' } }).kind === 'logo', 'windowIcon: a missing Icon or "gliderui" is not the logo');
+}
+
 // ---------------------------------------------------------------- snippets
 // Insert each snippet into the script of a project that has the controls snippets refer to,
 // so names and helper functions resolve exactly as they would in the designer.

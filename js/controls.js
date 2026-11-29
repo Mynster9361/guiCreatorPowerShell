@@ -88,6 +88,14 @@
       noXaml: true,
       hint: 'Startup form only. What the exported script does before it shows the window. InstallIfMissing: install GliderUI and its server for the current user if they are missing (no admin needed), then import it. CheckOnly: stop with a clear message if something is missing. ImportOnly: just Import-Module GliderUI.',
     }),
+    P('Icon', 'text', 'GliderUI', 'Appearance', {
+      noXaml: true,
+      suggest: ['GliderUI', 'None'],
+      // added after example stamps existed: at its default it is left out of them (app.js
+      // stampForms), so an open copy of an example is not reported as updated or changed
+      unstamped: true,
+      hint: 'Title bar and taskbar icon. GliderUI: the GliderUI logo, carried in the script. None: the standard window icon. Or the path of a .png or .ico file (a relative path starts at the script\'s folder).',
+    }),
     P('RequestedThemeVariant', 'enum', 'Default', 'Appearance', { options: ['Default', 'Light', 'Dark'] }),
     P('ExtendClientAreaToDecorationsHint', 'bool', false, 'Appearance', { hint: 'Draw the content under the title bar (no title text, caption buttons float on top). Height then includes the title bar area.' }),
     P('Background', 'color', '', 'Appearance'),

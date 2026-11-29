@@ -224,6 +224,18 @@ You can change this with the **GliderUISetup** property of the startup form:
 
 With the local launcher, Run stays available when the server is missing as long as the design uses InstallIfMissing. The Output panel shows the installation.
 
+### Window icon
+
+Every form shows the GliderUI logo in its title bar and on the taskbar. You can change it with the form's **Icon** property:
+
+| Icon | Title bar and taskbar |
+| --- | --- |
+| **GliderUI** (default) | The GliderUI logo by mdgrs-mei. Avalonia loads window icons only from files, so the script carries the logo (2.6 KB) and writes it to the temp folder before it shows the window. |
+| **None** | The standard window icon. |
+| A path, for example `C:\Tools\app.ico` or `icons\app.png` | Your own .png or .ico file. A relative path starts at the script's folder. |
+
+If the icon can't be loaded, the script shows a warning and still opens the window.
+
 Needs GliderUI 0.6.0 or later (Avalonia 12.2, Fluent2 theme); tested with 0.6.0 on PowerShell 7.6, Windows 11. Designs saved with an older GUI Creator are updated when you open them, so their controls keep the same margins. To install GliderUI yourself instead: `Install-PSResource -Name GliderUI`, then `Install-GLIServer` (add `-TrustRepository` in a non-interactive session).
 
 ## How the generated script works

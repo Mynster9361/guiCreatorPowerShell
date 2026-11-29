@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 227 193">
-  <!-- GliderUI glider in white, for the designer's dark header and About dialog -->
-  <path fill="#ffffff" d="M113.2 14.4A8.7 8.7 0 0 1 125.8 3.1L222 69.7A6.9 6.9 0 0 1 221.2 81.6L12.7 188.5A7.4 7.4 0 0 1 4.8 176.2L141.9 67.7ZM152 154h49a9 9 0 0 1 0 18h-49a9 9 0 0 1 0-18Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.7 6.8 46.6 37.9">
+  <!-- Official GliderUI logo (colour), from gliderui_color.svg; cropped to the drawing -->
+  <defs>
+    <linearGradient id="glider" x1="25.017231" y1="49.061874" x2="25.017231" y2="2.4590304" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c87300"/><stop offset="1" stop-color="#f7ffb9"/>
+    </linearGradient>
+    <linearGradient id="dash" x1="38.115112" y1="46.261494" x2="38.115112" y2="32.859074" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c87300"/><stop offset="1" stop-color="#f7ffb9"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#glider)" stroke="url(#glider)" stroke-width="3.01002" stroke-linecap="round" stroke-linejoin="round" d="M 27.662614,8.3282029 46.813782,22.972042 3.2197601,43.193008 32.137084,21.341374 Z"/>
+  <path fill="none" stroke="url(#dash)" stroke-width="3.39168" stroke-linecap="round" d="m 33.109744,39.560282 h 10.01074"/>
 </svg>

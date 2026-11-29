@@ -413,6 +413,7 @@
   function renderDesigner() {
     const f = doc.form;
     const p = f.props;
+    const icon = GC.windowIcon(f);
     const win = h('div', {
       class: 'fw' + (p.RequestedThemeVariant === 'Dark' ? ' dark' : '') + (prefs.showGrid ? ' show-grid' : '') + (armed ? ' armed' : '') + (selection.includes('form') ? ' form-sel' : '') + (p.ExtendClientAreaToDecorationsHint ? ' extend' : ''),
       'data-id': 'form',
@@ -422,7 +423,7 @@
     win.append(
       h('div', {
         class: 'fw-title',
-        html: `<span class="ico"></span><span class="t">${esc(p.Title)}</span><span class="caps"><span class="${p.CanMinimize === false ? 'off' : ''}">&#8211;</span><span class="${p.CanMaximize === false || p.CanResize === false ? 'off' : ''}">&#9744;</span><span>&#10005;</span></span>`,
+        html: `<span class="ico ${icon.kind}" title="${esc(icon.kind === 'file' ? 'Icon: ' + icon.path : icon.kind === 'logo' ? 'Icon: GliderUI logo' : 'Icon: standard window icon')}"></span><span class="t">${esc(p.Title)}</span><span class="caps"><span class="${p.CanMinimize === false ? 'off' : ''}">&#8211;</span><span class="${p.CanMaximize === false || p.CanResize === false ? 'off' : ''}">&#9744;</span><span>&#10005;</span></span>`,
       })
     );
     const client = h('div', { class: 'fw-client' });
@@ -1363,6 +1364,12 @@
       }
       default: {
         el = h('input', { 'data-key': k, value: val, spellcheck: 'false', placeholder: p.def === '' ? '' : String(p.def) });
+        if (p.suggest) {
+          // free text with suggestions (e.g. Icon: GliderUI, None or a file path)
+          const id = 'suggest-' + k;
+          if (!document.getElementById(id)) document.body.append(h('datalist', { id }, ...p.suggest.map((o) => h('option', { value: o }))));
+          el.setAttribute('list', id);
+        }
         el.addEventListener('change', () => set(el.value));
         onKeys(el, () => (el.value = val));
         return el;
@@ -1657,8 +1664,19 @@
     for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
     return (h >>> 0).toString(16);
   };
-  const exampleStamp = (ex) => fingerprint(JSON.stringify(ex.build()));
-  const designStamp = (p) => fingerprint(JSON.stringify(p.forms));
+  /** Forms as stamped: form properties marked `unstamped` (added later) are left out at their
+   *  default, so adding one does not change the stamps of examples and designs saved before. */
+  const stampForms = (forms) =>
+    forms.map((d) => {
+      const props = Object.assign({}, d.form.props);
+      GC.FORM_PROPS.forEach((p) => p.unstamped && props[p.key] === p.def && delete props[p.key]);
+      return Object.assign({}, d, { form: Object.assign({}, d.form, { props }) });
+    });
+  const exampleStamp = (ex) => {
+    const p = ex.build();
+    return fingerprint(JSON.stringify(p.forms ? Object.assign({}, p, { forms: stampForms(p.forms) }) : stampForms([p])[0]));
+  };
+  const designStamp = (p) => fingerprint(JSON.stringify(stampForms(p.forms)));
 
   function loadExample(ex) {
     if (GC.allControls(doc).length && !confirm('Open the "' + ex.name + '" example? It replaces the current design (save it first if you need it).')) return;

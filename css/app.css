@@ -113,7 +113,11 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg3); paddin
   --card: rgba(255, 255, 255, .05); --card-bdr: rgba(255, 255, 255, .08); --link: #9ccbff; --thumb: #454545; --dg-hd: #000000;
 }
 .fw-title { height: 32px; display: flex; align-items: center; background: var(--title); border-radius: 8px 8px 0 0; color: var(--fg); font-size: 12px; padding-left: 12px; gap: 8px; }
-.fw-title .ico { width: 16px; height: 16px; border-radius: 3px; background: linear-gradient(135deg, #2b6fd6, #1b4fa0); }
+.fw-title .ico { width: 16px; height: 16px; flex: none; }
+.fw-title .ico.logo { background: url(../img/gliderui.svg) center / contain no-repeat; }
+/* None: the standard window icon; a file: shown the same way (the browser cannot read the file) */
+.fw-title .ico.none, .fw-title .ico.file { width: 14px; height: 12px; margin: 0 1px; box-sizing: border-box; border: 1px solid var(--sub); border-top-width: 3px; border-radius: 2px; }
+.fw-title .ico.file { border-color: var(--acc); }
 .fw-title .t { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .fw-title .caps { display: flex; height: 100%; }
 .fw-title .caps span { width: 46px; display: grid; place-items: center; font-size: 14px; color: var(--sub); }

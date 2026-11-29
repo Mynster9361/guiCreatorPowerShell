@@ -12,7 +12,7 @@ A browser-based PowerShell GUI designer (in the style of SAPIEN PowerShell Studi
 | Path | What it is |
 | --- | --- |
 | `index.html`, `css/app.css` | Page layout and styles, including the Fluent look-alike preview of controls (`.v-*` classes) |
-| `img/` | GliderUI glider logo: `gliderui.svg` (white, for the dark header and About), `favicon.svg` (dark or white via `prefers-color-scheme`), `apple-touch-icon.png` (white on the header grey) |
+| `img/` | GliderUI logo. `official/` holds mdgrs-mei's original SVGs (black, colour, white). Derived from them: `gliderui.svg` (colour, cropped; header, About, designer title bar), `favicon.svg` (black or white via `prefers-color-scheme`; the colour one's pale top vanishes on light tab bars), `apple-touch-icon.png` (colour on the header grey), `gliderui-icon-64.png` (window icon in generated scripts, embedded as `GC.GLIDERUI_ICON`; `build-test-scripts.mjs` checks they match) |
 | `js/controls.js` | `GC.TYPES`: every control type (props, events, `valueProp`, render, `xamlChildren`), `FORM_PROPS`, toolbox |
 | `js/codegen.js` | XAML and PowerShell generation (`GC.genScript`, `GC.genXaml`), Anchor layout, reserved names, `GC.CREDITS`, embedded project |
 | `js/editor.js` | Code editor: highlighting, autocomplete popup, `insertBlock` |
@@ -36,13 +36,15 @@ A browser-based PowerShell GUI designer (in the style of SAPIEN PowerShell Studi
   - In `app.js`, `doc` is the active form.
   - `normalize()` migrates v1 projects (examples are built in the v1 shape).
 - **Examples are copies.** The open design is kept in localStorage, so a design opened from an example stays that version after the example changes. Exporting it gives the old script. `loadExample` records `project.example = { file, stamp, design }`, and on start `checkExampleUpdate()` offers the updated example. Designs saved before that are recognised by their startup form's name and title.
+
+  Stamps fingerprint the whole built project, so a **new form property** changes every example's stamp and makes every open copy look outdated. Mark such a property `unstamped` (as `Icon` is): at its default it is left out of the stamps (`stampForms` in app.js).
 - **Caching:** the launcher sends `Cache-Control: no-store`. GitHub Pages sends `max-age=600`, so `pages.yml` adds `?v=<commit>` to every js/css URL in the deployed `index.html`, and the deploy fails if one is missed.
 - **Undo** snapshots the whole project. `restore()` keeps the script text you typed after the last designer step (`committedScripts`); every script keystroke updates `lastSnap`.
 - **Generated script order** (`genScript`):
   1. header and credits,
   2. `#Requires` and `using namespace`,
   3. `Initialize-GliderUI` (the GliderUISetup setting),
-  4. page helpers,
+  4. page helpers and the window icon helper (`Set-WindowIcon`, called right after each form's `Parse()`),
   5. dialog functions,
   6. main form XAML and `FindControl`,
   7. your script,
@@ -98,6 +100,7 @@ CI only parses scripts. Real behaviour needs Windows with GliderUI: see the `ver
 - `Install-PSResource` / `Install-GLIServer` need `-TrustRepository` when non-interactive.
 - **Don't raise events from PowerShell.** Raising Avalonia events with client-created `RoutedEventArgs` crashes the server. Test through UI Automation instead.
 - **WAM sign-in** (`Connect-ExchangeOnline`, `Connect-MgGraph`) needs a console window: "A window handle must be configured". `-DisableWAM` is the fallback.
+- **Window icon:** Avalonia loads a `WindowIcon` only from a file (.png or .ico; not SVG or inline data). In 0.6.0, both XAML `Icon="C:\path\icon.png"` and `$win.Icon = [WindowIcon]::new($path)` set the title bar icon and the native icon (`WM_GETICON`, used by the taskbar). A relative path would resolve in the server process, so `Set-WindowIcon` resolves it against `$PSScriptRoot`.
 - **Brushes:** `[SolidColorBrush]::new([Colors]::Name, 1)` works. In XAML the window property is `Topmost`, and `TextBox.Watermark` works.
 
 ## Pitfalls we hit
