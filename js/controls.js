@@ -250,8 +250,11 @@
       xamlChildren: (n, ind) => {
         const cols = dgCols(n.props.Columns);
         if (!cols.length) return [];
+        // Avalonia cannot tell the property types of [DataSource] rows, so a column only sorts when
+        // CanUserSort is set explicitly (the script also needs a DataSourcePropertyComparer per column).
+        const sort = n.props.CanUserSortColumns !== false ? ' CanUserSort="True"' : '';
         return [`${ind}<DataGrid.Columns>`]
-          .concat(cols.map((c) => `${ind}    <DataGridTextColumn Header="${GC.xattr(c.h)}" Binding="${GC.xattr(`{Binding ${c.p}${c.f ? ', StringFormat={}' + c.f : ''}}`)}" SortMemberPath="${c.p}" />`))
+          .concat(cols.map((c) => `${ind}    <DataGridTextColumn Header="${GC.xattr(c.h)}" Binding="${GC.xattr(`{Binding ${c.p}${c.f ? ', StringFormat={}' + c.f : ''}}`)}"${sort} SortMemberPath="${c.p}" />`))
           .concat(`${ind}</DataGrid.Columns>`);
       },
       render: (n, p) => {

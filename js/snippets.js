@@ -22,7 +22,8 @@
       group: 'Basics',
       name: 'Read and validate input',
       description: 'Trim a TextBox value and show a message in a label when it is empty.',
-      code: (c) => `$value = $${c.first('TextBox', 'textbox1')}.Text.Trim()
+      code: (c) => `# Text is $null until something is typed: "$(...)" turns it into ''.
+$value = "$($${c.first('TextBox', 'textbox1')}.Text)".Trim()
 if (-not $value) {
     $${c.first('TextBlock', 'label1')}.Text = 'Please enter a value first.'
     return
@@ -56,7 +57,11 @@ $rows = [GliderUI.System.Collections.ObjectModel.ObservableCollection[DataSource
 Get-Service | Select-Object -First 50 | ForEach-Object {
     $rows.Add([DataSource]@{ Name = $_.Name; Value = [string]$_.Status })
 }
-$${c.first('DataGrid', 'datagrid1')}.ItemsSource = $rows`,
+$${c.first('DataGrid', 'datagrid1')}.ItemsSource = $rows
+# Clicking a column header sorts DataSource rows only with a comparer per column.
+foreach ($col in $${c.first('DataGrid', 'datagrid1')}.Columns) {
+    if ($col.SortMemberPath) { $col.CustomSortComparer = [DataSourcePropertyComparer]::new($col.SortMemberPath) }
+}`,
     },
     {
       group: 'Lists and data',

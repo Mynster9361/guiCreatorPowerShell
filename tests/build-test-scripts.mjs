@@ -38,6 +38,11 @@ function checkProject(label, project) {
       check(names.indexOf(n) === i, `${label}/${d.form.name}: duplicate name ${n}`);
       check(!GC.nameProblem(n), `${label}/${d.form.name}: ${GC.nameProblem(n)}`);
     });
+    // [DataSource] rows sort only when each column sets CanUserSort (Avalonia can't infer their property types).
+    GC.allControls(d).filter((c) => c.type === 'DataGrid' && c.props.CanUserSortColumns !== false).forEach((c) => {
+      const cols = GC.TYPES.DataGrid.xamlChildren(c, '').filter((l) => l.includes('<DataGridTextColumn '));
+      check(cols.every((l) => l.includes(' CanUserSort="True"')), `${label}/${c.name}: sortable DataGrid columns lack CanUserSort="True"`);
+    });
   });
   const formNames = forms.map((d) => d.form.name);
   check(new Set(formNames).size === formNames.length, `${label}: duplicate form names`);
