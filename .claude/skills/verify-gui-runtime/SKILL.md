@@ -7,14 +7,15 @@ description: Run GUI Creator generated scripts against real GliderUI on Windows 
 
 CI checks syntax only. Anything that touches `js/codegen.js`, `js/controls.js`, `js/examples.js`, `js/snippets.js` or `Start-GuiCreator.ps1` should be run for real on Windows with GliderUI installed. Windows will briefly appear on the developer's screen; that is expected.
 
-**GliderUI version:** generated scripts need GliderUI 0.6.0+, and with the default GliderUISetup they **install or update it into the user's profile** when it is missing or older. Check first with `Get-Module -ListAvailable GliderUI, GliderUI.Server.*`:
+**GliderUI version:** generated scripts need GliderUI 0.8.0+ (`GC.GLIDERUI_MIN`), and with the default GliderUISetup they **install or update it into the user's profile** when it is missing or older. Check first with `Get-Module -ListAvailable GliderUI, GliderUI.Server.*`:
 
-- **0.6.0 or later is installed:** use it as it is. Don't add another copy of the same version: GliderUI 0.6.0 then finds two server modules, joins their paths into one, and the window never starts ("An error occurred trying to start process '...0.6.0 C:\...\0.6.0/bin/...'", then "Object type mapping not found").
-- **Only an older GliderUI:** don't let a test install into the profile. Save 0.6.0 to a temp folder and put it first on `PSModulePath` for the test processes:
+- **0.8.0 or later is installed:** use it as it is. Don't add another copy of the same version: GliderUI 0.6.0 then finds two server modules, joins their paths into one, and the window never starts ("An error occurred trying to start process '...0.6.0 C:\...\0.6.0/bin/...'", then "Object type mapping not found").
+- **Only an older GliderUI:** don't let a test install into the profile. Save the minimum version to a temp folder and put it first on `PSModulePath` for the test processes:
 
 ```powershell
-$mods = Join-Path $env:TEMP 'gc-gliderui-modules'
-Save-PSResource -Name GliderUI, GliderUI.Server.win-x64 -Version 0.6.0 -Path $mods -Repository PSGallery -TrustRepository
+$mods = Join-Path $env:TEMP 'gc-gliderui-080'
+New-Item -ItemType Directory -Force $mods | Out-Null          # Save-PSResource needs the folder
+Save-PSResource -Name GliderUI, GliderUI.Server.win-x64 -Version 0.8.0 -Path $mods -Repository PSGallery -TrustRepository
 $env:PSModulePath = $mods + [IO.Path]::PathSeparator + $env:PSModulePath   # child processes inherit it
 ```
 

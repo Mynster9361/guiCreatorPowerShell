@@ -20,12 +20,12 @@ using namespace GliderUI.Avalonia.Markup.Xaml
 function Initialize-GliderUI {
     <#
     .SYNOPSIS
-        Makes sure GliderUI 0.6.0 or later and its server are installed, then imports GliderUI.
+        Makes sure GliderUI 0.8.0 or later and its server are installed, then imports GliderUI.
     .PARAMETER Install
         Install or update what is missing for the current user (no admin needed) instead of stopping.
     #>
     param ([switch]$Install)
-    $minimum = [version]'0.6.0'   # the layout was designed for its Fluent2 theme
+    $minimum = [version]'0.8.0'   # Fluent2 layout; bubbling events no longer crash the server
     $findModule = { Get-Module -ListAvailable -Name GliderUI | Where-Object Version -GE $minimum | Sort-Object Version -Descending | Select-Object -First 1 }
     $module = & $findModule
     if (-not $module) {

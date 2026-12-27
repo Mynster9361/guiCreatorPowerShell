@@ -46,8 +46,9 @@ param (
     # package of the *same version* (Install-GLIServer) are installed. Checked on every request
     # (~25 ms), so installing them while GUI Creator is open is picked up without a restart.
     # Generated scripts need this GliderUI version or later (its Fluent2 theme matches the designer's
-    # layout). Keep it the same as GC.GLIDERUI_MIN in js/codegen.js.
-    $minimumGliderUI = [version]'0.6.0'
+    # layout, and events that bubble to a handled container no longer crash the server).
+    # Keep it the same as GC.GLIDERUI_MIN in js/codegen.js.
+    $minimumGliderUI = [version]'0.8.0'
     function Get-RunnerInfo {
         $module = Get-Module -ListAvailable -Name GliderUI | Sort-Object Version -Descending | Select-Object -First 1
         $server = if ($module) {

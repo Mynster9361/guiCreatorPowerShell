@@ -208,7 +208,7 @@ pwsh -File .\formMain.ps1
 
 That's all you need on a machine with PowerShell 7.4+. By default, an exported script checks first whether GliderUI and its matching server are installed:
 
-- If GliderUI is missing, or older than 0.6.0, it installs the latest version for the current user with `Install-PSResource -Name GliderUI -Scope CurrentUser`. No admin rights are needed. 0.6.0 is the minimum because the designer lays out GroupBoxes and TabControls for its Fluent2 theme.
+- If GliderUI is missing, or older than 0.8.0, it installs the latest version for the current user with `Install-PSResource -Name GliderUI -Scope CurrentUser`. No admin rights are needed. 0.8.0 is the minimum because the designer lays out GroupBoxes and TabControls for the Fluent2 theme (0.6.0+), and because before 0.7.2 an event that bubbled up to a container with its own handler (a ListBox inside a TabControl, both with SelectionChanged) crashed the GliderUI server.
 - If the server is missing, it runs `Install-GLIServer`. This happens in a separate `pwsh`, because GliderUI only finds a server that already existed when the module was imported.
 - Then it imports GliderUI.
 
@@ -216,7 +216,7 @@ The first run takes a little longer (about 15 seconds when nothing was installed
 
 You can change this with the **GliderUISetup** property of the startup form:
 
-| GliderUISetup | When GliderUI or its server is missing (or GliderUI is older than 0.6.0) |
+| GliderUISetup | When GliderUI or its server is missing (or GliderUI is older than 0.8.0) |
 | --- | --- |
 | **InstallIfMissing** (default) | installs or updates it for the current user, then runs |
 | **CheckOnly** | stops with a message that names the command to run |
@@ -236,7 +236,7 @@ Every form shows the GliderUI logo in its title bar and on the taskbar. You can 
 
 If the icon can't be loaded, the script shows a warning and still opens the window.
 
-Needs GliderUI 0.6.0 or later (Avalonia 12.2, Fluent2 theme); tested with 0.6.0 on PowerShell 7.6, Windows 11. Designs saved with an older GUI Creator are updated when you open them, so their controls keep the same margins. To install GliderUI yourself instead: `Install-PSResource -Name GliderUI`, then `Install-GLIServer` (add `-TrustRepository` in a non-interactive session).
+Needs GliderUI 0.8.0 or later (Avalonia 12.2, Fluent2 theme); tested with 0.8.0 on PowerShell 7.6, Windows 11. Designs saved with an older GUI Creator are updated when you open them, so their controls keep the same margins. To install GliderUI yourself instead: `Install-PSResource -Name GliderUI`, then `Install-GLIServer` (add `-TrustRepository` in a non-interactive session).
 
 ## How the generated script works
 

@@ -4,8 +4,9 @@ A browser-based PowerShell GUI designer (in the style of SAPIEN PowerShell Studi
 
 - Live site: https://guicreator.mynster-it.dk (GitHub Pages; every push to `main` deploys it)
 - Repo: https://github.com/Mynster9361/guiCreatorPowerShell (public)
-- Generated scripts need **GliderUI 0.6.0+** (Fluent2 theme): `Initialize-GliderUI` installs or updates it. The minimum lives in `GC.GLIDERUI_MIN` (codegen.js) and `$minimumGliderUI` (Start-GuiCreator.ps1); keep them equal.
-- The developer's machine is Windows 11 with PowerShell 7.6. Its installed GliderUI may still be 0.5.0: for tests, put a saved 0.6.0 (`Save-PSResource` into a temp folder) first on `PSModulePath`, or a test run will really install 0.6.0 into the profile.
+- Generated scripts need **GliderUI 0.8.0+** (Fluent2 theme since 0.6.0; the bubbling-event crash is fixed since 0.7.2): `Initialize-GliderUI` installs or updates it. The minimum lives in `GC.GLIDERUI_MIN` (codegen.js) and `$minimumGliderUI` (Start-GuiCreator.ps1); keep them equal.
+- The developer's machine is Windows 11 with PowerShell 7.6. Its installed GliderUI may be older than the minimum (0.5.0 and 0.6.0 in December 2026): for tests, put a saved copy of the minimum (`Save-PSResource` into a temp folder) first on `PSModulePath`, or a test run will really install it into the profile.
+- To check for new GliderUI releases: `gh release list -R mdgrs-mei/GliderUI` and its `CHANGELOG.md`; then run the examples on it (`verify-gui-runtime`) before raising the minimum.
 
 ## Layout
 
@@ -78,14 +79,16 @@ pwsh -File ./Start-GuiCreator.ps1                               # run the app lo
 
 CI only parses scripts. Real behaviour needs Windows with GliderUI: see the `verify-gui-runtime` and `test-designer-ui` skills.
 
-## Verified GliderUI facts (0.5.0 / 0.6.0)
+## Verified GliderUI facts (0.5.0 – 0.8.0)
+
+- 0.7.2 and 0.8.0 changed no API that generated scripts use: all examples and `all-controls` run on 0.8.0. 0.7.2 also lets a binding to a `DataSource` property resolve before the property is set, and makes binding names case-insensitive (`examples/DataBinding.ps1` in GliderUI uses a ListBox `ItemTemplate`, which the designer cannot express).
 
 - 0.6.0 switched the server to Avalonia 12.2's **Fluent2** theme (`<Fluent2Theme />`); the DataGrid still uses the old Fluent styles (black header in Dark). The `.v-*` preview was compared with real 0.6.0 windows in Dark and Light.
 - Avalonia defaults that differ from what the designer draws are written with `forceEmit`: Button content alignment (Avalonia: Left/Top) and TimePicker `ClockIdentifier` (Avalonia: 24-hour when the culture's time pattern has `H`). DatePicker column order and the CalendarDatePicker watermark follow the culture; the preview uses the browser's locale.
 - **Generate only what GliderUI supports.** GUI Creator must not extend GliderUI: no Add-Type, custom C# or helper layers in generated scripts. Prove each new XAML feature with `[AvaloniaRuntimeXamlLoader]::Parse` and a screenshot of a real window first.
   - Checked in 0.6.0 (parsed and rendered): `#AARRGGBB` colours, Segoe Fluent Icons through `FontFamily` (also as a fallback list, e.g. `Segoe UI, Segoe Fluent Icons`), `PathIcon`, `Path`, `Image` (file path or `file:///` URI), `LinearGradientBrush` as element syntax, `Border.BackdropEffect` with `BlurEffect`, `BoxShadow`, `StackPanel Spacing`, `FlexPanel`.
   - Not supported: brush strings like `linear-gradient(...)` ("Invalid brush string"). Window `TransparencyLevelHint` parses, but its rendering is not checked yet.
-- **Bubbling events crash the server.** With a `SelectionChanged` handler on a container (TabControl, the default event when it is double-clicked) and on a ListBox, ComboBox or DataGrid inside it, selecting in the inner control kills the GliderUI server: `Object [sN] already exists` in `EventCallbackBinder`. A minimal repro confirms it in 0.6.0. Don't subscribe the same routed event on a control and on its ancestor.
+- **Bubbling events crashed the server before 0.7.2.** With a `SelectionChanged` handler on a container (TabControl, the default event when it is double-clicked) and on a ListBox, ComboBox or DataGrid inside it, selecting in the inner control killed the GliderUI server: `Object [sN] already exists` in `EventCallbackBinder`. A minimal repro crashes on 0.6.0 and works on 0.8.0 (0.7.2 reference-counts the event args). The container's handler still runs for its children's selections: `$e.Source.Name` is the inner control's name then, and the container's own name for a real tab switch. The examples still avoid such handlers.
 - **Every read or write of a control or `[DataSource]` property is a server round trip** (about 15 ms; `FindControl` costs the same). Large windows must compute on plain PowerShell objects and only touch the controls of the visible view. The Project Dashboard example shows the pattern: model objects with a `.Row` DataSource, with an `Id` to map a selected row back to its object.
 - `ListBox.Items.Add/Insert/RemoveAt/Clear` work from PowerShell. One DataSource can be shown in several grids, and a change updates all of them. `[SolidColorBrush]::Parse('#RRGGBB')` sets brushes from hex colours.
 - **A `[DataSource]` is enumerable:** a function that returns one must use `, [DataSource]@{...}` (unary comma). Without it, PowerShell sends its key/value pairs down the pipeline, and `.Add()` fails with "Cannot find an overload".

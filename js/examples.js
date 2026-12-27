@@ -595,8 +595,8 @@ $button_Click = [EventCallback]@{
       ];
       const activityTab = [list('listActivity', 0, 16, 974, 569, { Anchor: all })];
       const tabs = ctl('TabControl', 'tabsProject', 24, 96, 974, 626, { Tabs: 'Overview\nTasks\nTimeline\nFiles\nActivity', SelectedIndex: 1, Anchor: all }, {
-        // No SelectionChanged handler here: the DataGrid and ComboBoxes inside have one, and with handlers
-        // on a container and on a control inside it, GliderUI 0.6 crashes (the event bubbles up).
+        // No SelectionChanged handler here: the DataGrid and ComboBoxes inside have one, and their events
+        // bubble up to the TabControl (before GliderUI 0.7.2 that crashed the server).
         slots: [overviewTab, tasksTab, timelineTab, filesTab, activityTab],
       });
       tabs.activeSlot = 1;
@@ -2165,8 +2165,8 @@ $buttonCancel_Click = {
         ];
         const rawTab = [monoBox('textRaw', 0, 12, 1088, 415, { Watermark: 'The raw output of the last snapshot appears here.', Anchor: all })];
         const tabs = ctl('TabControl', 'tabsMain', 16, 288, 1088, 468, { Tabs: 'Upstreams & cache engine\nWireGuard DNS path\nDNS firewall audit (53 / 853 / 443)\nRaw router snapshot', Anchor: all }, {
-          // No SelectionChanged handler on the TabControl: with one on a container and on a control
-          // inside it, GliderUI 0.6 crashes (the event bubbles up).
+          // No SelectionChanged handler on the TabControl: the grids' events would bubble up to it
+          // (before GliderUI 0.7.2 that crashed the server).
           slots: [upstreamsTab, wireGuardTab, firewallTab, rawTab],
         });
 
