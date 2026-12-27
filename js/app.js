@@ -1113,10 +1113,12 @@
     status(`Added dialog ${d.form.name}. Show it from another form with Show-${d.form.name} -Owner ${mainName()}`);
   }
 
-  function deleteForm(i) {
+  async function deleteForm(i) {
     if (project.forms.length < 2) return;
     const d = project.forms[i];
-    if (!confirm(`Delete the form "${d.form.name}" and its script?`)) return;
+    if (!(await GC.confirm(`Delete the form "${d.form.name}" and its script?`, 'Delete'))) return;
+    i = project.forms.indexOf(d); // the answer can come later: find the form again
+    if (i < 0 || project.forms.length < 2) return;
     const current = doc;
     project.forms.splice(i, 1);
     project.active = Math.max(0, project.forms.indexOf(current));
@@ -1678,8 +1680,8 @@
   };
   const designStamp = (p) => fingerprint(JSON.stringify(stampForms(p.forms)));
 
-  function loadExample(ex) {
-    if (GC.allControls(doc).length && !confirm('Open the "' + ex.name + '" example? It replaces the current design (save it first if you need it).')) return;
+  async function loadExample(ex) {
+    if (GC.allControls(doc).length && !(await GC.confirm('Open the "' + ex.name + '" example? It replaces the current design (save it first if you need it).', 'Open'))) return;
     loadProject(ex.build());
     // Remember which example this is, so a later visit can offer its updated version (the open
     // design is kept in the browser, and an old copy of an example otherwise lives on unnoticed).
@@ -1757,8 +1759,8 @@
 
   const CMD = {
     addDialog: () => addDialog(),
-    new() {
-      if (GC.allControls(doc).length && !confirm('Start a new form? The current design will be replaced (save it first if you need it).')) return;
+    async new() {
+      if (GC.allControls(doc).length && !(await GC.confirm('Start a new form? The current design will be replaced (save it first if you need it).', 'New form'))) return;
       loadProject(blankProject());
       status('New form');
     },
@@ -1865,7 +1867,7 @@
     about() {
       modal(
         'About GUI Creator',
-        `<div class="about-head"><img class="logo big" src="img/gliderui.svg" alt=""><b>GUI Creator</b></div>
+        `<div class="about-head"><img class="logo big" src="${esc($('.brand .logo').src)}" alt=""><b>GUI Creator</b></div>
         <p>A PowerShell GUI designer in the spirit of SAPIEN PowerShell Studio's form designer, producing scripts for <a href="https://github.com/mdgrs-mei/GliderUI" target="_blank" rel="noopener">GliderUI</a> (Avalonia UI for PowerShell).</p>
         <p><b>Built on GliderUI by <a href="https://github.com/mdgrs-mei" target="_blank" rel="noopener">mdgrs-mei</a>.</b> GliderUI does all the real work: it runs Avalonia in its own process and makes every control, property and event available to PowerShell, so a script can build a native, cross-platform window. GUI Creator only writes the script; the examples in the Examples menu are mdgrs-mei's GliderUI examples, rebuilt as designs (MIT License).</p>
         <p>New to GliderUI? Watch the PowerShell Wednesday session <a href="${VIDEO_URL}" target="_blank" rel="noopener">Building Cross-Platform GUIs with PowerShell and GliderUI</a> (PDQ, YouTube).</p>
@@ -1967,6 +1969,11 @@
     );
     showCtx(items, e.clientX, e.clientY);
   }
+
+  /** Ask before a destructive action; resolves to true or false. A host page where confirm() is
+   *  blocked (a VS Code webview) replaces this with its own dialog, which can use `accept` (what
+   *  the action is called) as its button text. Look it up as GC.confirm on every call. */
+  GC.confirm = async (message, accept) => window.confirm(message);
 
   function modal(title, html, buttons) {
     const m = $('#modal');
