@@ -40,6 +40,9 @@ A browser-based PowerShell GUI designer (in the style of SAPIEN PowerShell Studi
 
   Stamps fingerprint the whole built project, so a **new form property** changes every example's stamp and makes every open copy look outdated. Mark such a property `unstamped` (as `Icon` is): at its default it is left out of the stamps (`stampForms` in app.js).
 - **Caching:** the launcher sends `Cache-Control: no-store`. GitHub Pages sends `max-age=600`, so `pages.yml` adds `?v=<commit>` to every js/css URL in the deployed `index.html`, and the deploy fails if one is missed.
+- **Embedding:** the VS Code extension ([gliderui-designer-vscode](https://github.com/jakehildreth/gliderui-designer-vscode)) serves this page unmodified in a webview, with its own script loaded last.
+  - `confirm()`, `alert()` and `prompt()` are blocked there. Ask with `await GC.confirm(message, accept)`, which the extension replaces with a native dialog.
+  - Only `src`/`href` in `index.html` are rewritten, so relative URLs written from JavaScript don't load. Reuse the URL of an element in `index.html` (as About does with the header logo).
 - **Undo** snapshots the whole project. `restore()` keeps the script text you typed after the last designer step (`committedScripts`); every script keystroke updates `lastSnap`.
 - **Generated script order** (`genScript`):
   1. header and credits,
