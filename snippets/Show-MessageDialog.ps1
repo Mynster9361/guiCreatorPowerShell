@@ -1,4 +1,4 @@
-# Show-MessageDialog - a modal message box for GliderUI (tested with GliderUI 0.5.0).
+# Show-MessageDialog - a modal message box for GliderUI (tested with GliderUI 0.5.0 and 0.8.0).
 # Paste into the GUI Creator Script tab, then call it from an event handler:
 #   $answer = Show-MessageDialog -Owner $formMain -Title 'Confirm' -Message 'Delete the files?' -Buttons 'Yes', 'No'
 #   if ($answer -eq 'Yes') { ... }

@@ -74,6 +74,7 @@ node tests/tools/export-example.mjs                             # after codegen/
 ```powershell
 Invoke-Pester ./tests -Output Detailed                          # 117+ tests (Pester 5+); needs node
 foreach ($p in './Start-GuiCreator.ps1', './snippets') { Invoke-ScriptAnalyzer -Path $p -Recurse -Severity Error }   # same as CI
+./tests/tools/Invoke-RuntimeValidation.ps1                      # Windows + GliderUI: drives every example and interactive snippet (a few minutes)
 pwsh -File ./Start-GuiCreator.ps1                               # run the app locally (F5 runs designs)
 ```
 

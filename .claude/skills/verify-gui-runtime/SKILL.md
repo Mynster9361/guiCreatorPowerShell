@@ -19,6 +19,14 @@ Save-PSResource -Name GliderUI, GliderUI.Server.win-x64 -Version 0.8.0 -Path $mo
 $env:PSModulePath = $mods + [IO.Path]::PathSeparator + $env:PSModulePath   # child processes inherit it
 ```
 
+## Full run: every example and interactive snippet
+
+```powershell
+./tests/tools/Invoke-RuntimeValidation.ps1                  # ~6 minutes; -Only Router, Exchange for a subset
+```
+
+It generates the scripts, then drives each window with the scenarios in `tests/tools/UIScenarios.ps1` (Exchange with `ExchangeOnlineMocks.ps1`), checks the console output and exits 1 if any case fails. It stops when the installed GliderUI is older than `GC.GLIDERUI_MIN`. When you add an example or an interactive snippet, add a case there and a scenario that checks what the user would see.
+
 ## Smoke test: show, check every control, close
 
 ```powershell
@@ -64,6 +72,11 @@ foreach ($i in 1..10) { try { Remove-Item $out -ErrorAction Stop; break } catch 
 
 ## Rules learned the hard way
 
+- **Find controls by AutomationId:** Avalonia uses the `x:Name` as the AutomationId, which is more robust than button texts (many contain an icon glyph, and labels can carry prefixes such as `● DEMO`).
+- **DataGrid rows have no SelectionItem pattern.** Select a row with a real mouse click at its BoundingRectangle, after checking with `WindowFromPoint` that the point belongs to the GliderUI process.
+- **The Windows file pickers expose no file name box or Open button to UIA** (only their toolbar). Bring the dialog to the front, check `GetForegroundWindow()` is the dialog, then type the path and Enter with `SendKeys`. A folder picker only navigates on Enter; a second Enter with an empty name box selects the folder. Owned pickers appear in the UIA tree under the GliderUI window (class `#32770`), not at the root.
+- **Snippet test scripts** (`build-test-scripts.mjs` → `snippets/*.ps1`) append each snippet at load time. The interactive ones (dialog form, `Close-Dialog`, pickers) then run before `Show()`, so a plain smoke test waits for a human; drive them, and test `Close-Dialog` inside a handler.
+- In a helper like `Wait-Until { ... }`, don't name its local variables like the caller's: the script block sees the helper's variables first (dynamic scoping).
 - **Main-runspace callbacks only run inside `WaitForClosed()`.** A harness that sleeps before it reaches `WaitForClosed()` makes handlers look broken. `Test-GeneratedScript` handles this; with `-KeepOpen` the real loop runs.
 - **Don't raise events from PowerShell.** Raising Avalonia events with `RaiseEvent` and client-made event args crashes the GliderUI server. Use UI Automation.
 - **The first GliderUI start can take more than 10 seconds.** `Get-UIWindow` waits 30 s.
