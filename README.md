@@ -12,6 +12,25 @@ A browser-based PowerShell GUI designer modeled on the SAPIEN PowerShell Studio 
 
 There is no build step and nothing to install. Run `pwsh -File .\Start-GuiCreator.ps1` to use it with F5 runs, or just open `index.html` in a browser (Edge, Chrome or Firefox).
 
+## Video series
+
+**[GliderUI for PowerShell: build a GUI with GUI Creator](https://www.youtube.com/playlist?list=PLDQF8IhJBU-A)** is a free YouTube series of eight short episodes. Episodes 1 to 6 build one app, a Folder Size Explorer, from an empty window to a finished script. Episode 7 tours the built-in examples, and episode 8 moves the project into VS Code with the [GliderUI Designer](https://marketplace.visualstudio.com/items?itemName=gilmourltd.gliderui-designer-vscode) extension by Jake Hildreth.
+
+<a href="https://www.youtube.com/playlist?list=PLDQF8IhJBU-A"><img src="docs/video-series.jpg" width="480" alt="Watch the video series on YouTube, starting with episode 1: Your first GUI window"></a>
+
+| # | Episode | Length |
+| --- | --- | --- |
+| 1 | [Your first GUI window](https://www.youtube.com/watch?v=QITGhyuFH1g&list=PLDQF8IhJBU-A) | 5:27 |
+| 2 | [Layout that resizes (anchors)](https://www.youtube.com/watch?v=KmZhj4K6_k4&list=PLDQF8IhJBU-A) | 6:32 |
+| 3 | [Read input, validate, pick a folder](https://www.youtube.com/watch?v=Rek8zRtVz8k&list=PLDQF8IhJBU-A) | 5:27 |
+| 4 | [Background scan with progress and Cancel](https://www.youtube.com/watch?v=iWxt7upV3Rs&list=PLDQF8IhJBU-A) | 5:27 |
+| 5 | [DataGrid with live rows, sorting and selection](https://www.youtube.com/watch?v=qiC8SqUqHPA&list=PLDQF8IhJBU-A) | 4:52 |
+| 6 | [Dialogs, CSV export and exporting your app](https://www.youtube.com/watch?v=fWon-hHbYj0&list=PLDQF8IhJBU-A) | 5:49 |
+| 7 | [Learn from the built-in examples](https://www.youtube.com/watch?v=ByO3bSzGYq4&list=PLDQF8IhJBU-A) | 5:12 |
+| 8 | [Design GUIs inside VS Code](https://www.youtube.com/watch?v=mYsDzIFf6es&list=PLDQF8IhJBU-A) | 4:46 |
+
+The narration is an AI clone of my own voice.
+
 ## Guided tour
 
 New to GUI Creator? Open **Help → Guided Tour...**. It's also offered the first time you open GUI Creator.
@@ -281,7 +300,7 @@ The hosted page works like a locally opened `index.html`: you can design, use th
 | `js/snippets.js` | Code snippets for the Script tab |
 | `js/tour.js` | Interactive guided tour (steps, spotlight, practice project) |
 | `js/app.js` | Designer, property grid, menus, commands |
-| `docs/` | The demo video and its poster for this README (not part of the published site) |
+| `docs/` | The demo video, its poster and the video series image for this README (not part of the published site) |
 
 ## Notes
 
