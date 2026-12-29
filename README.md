@@ -29,7 +29,7 @@ There is no build step and nothing to install. Run `pwsh -File .\Start-GuiCreato
 | 7 | [Learn from the built-in examples](https://www.youtube.com/watch?v=ByO3bSzGYq4&list=PLDQF8IhJBU-A) | 5:12 |
 | 8 | [Design GUIs inside VS Code](https://www.youtube.com/watch?v=mYsDzIFf6es&list=PLDQF8IhJBU-A) | 4:46 |
 
-The narration is an AI clone of the author's own voice.
+The narration is an AI clone of my own voice.
 
 ## Guided tour
 
